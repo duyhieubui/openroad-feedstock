@@ -11,6 +11,8 @@ package:
 source:
   - url: https://codeload.github.com/The-OpenROAD-Project/OpenROAD/tar.gz/${{ revision }}
     sha256: 579851f64a932991e388b2424c0a097fcad267fa0a6c1accbaa7d53e45466cec
+    patches:
+      - skip-test-fixtures.patch
   # These two revisions are the submodule gitlinks in the OpenROAD snapshot.
   - url: https://codeload.github.com/The-OpenROAD-Project/OpenSTA/tar.gz/857316ff001b2a8dbbdc5996944d08a6d38c87ab
     sha256: 84f7a5bd245449fad41d7db88c9f84bee6a6b16dfc783649b084b12c4803dac5

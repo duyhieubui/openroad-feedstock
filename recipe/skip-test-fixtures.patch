@@ -1,0 +1,13 @@
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -258,7 +258,9 @@
+ endif()
+ add_subdirectory(dbSta)
+ add_subdirectory(rsz)
+-add_subdirectory(tst)
++if (ENABLE_TESTS)
++  add_subdirectory(tst)
++endif()
+ add_subdirectory(stt)
+ add_subdirectory(gpl)
+ add_subdirectory(dpl)

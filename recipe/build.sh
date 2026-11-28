@@ -42,10 +42,13 @@ python_ldversion=$("$PYTHON" -c 'import sysconfig; print(sysconfig.get_config_va
 python_library="$PREFIX/lib/libpython${python_ldversion}.so"
 test -f "$python_library"
 
+# OpenROAD probes for readline separately from OpenSTA. Keep both from
+# picking up a system tclreadline outside the Conda build environment.
 cmake -S . -B build "${cmake_args[@]}" \
     -DOPENROAD_VERSION="$PKG_VERSION" \
     -DUSE_SYSTEM_BOOST=ON -DENABLE_TESTS=OFF -DLINK_TIME_OPTIMIZATION=OFF \
     -DTCL_LIBRARY="$PREFIX/lib/libtcl8.6.so" -DTCL_INCLUDE_PATH="$PREFIX/include" \
+    -DUSE_TCL_READLINE=OFF -DTCL_READLINE_LIBRARY:FILEPATH= -DTCL_READLINE_H:PATH= \
     -DPython3_INCLUDE_DIR="$python_include" -DPython3_LIBRARY="$python_library" \
     -DFLEX_INCLUDE_DIR="$BUILD_PREFIX/include"
 cmake --build build --parallel "$jobs" --target install
