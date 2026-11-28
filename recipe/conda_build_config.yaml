@@ -4,5 +4,3 @@ channel_targets:
   - duyhieu main
 c_stdlib_version:          # [linux]
   - "2.28"                # [linux]
-python:
-  - "3.12.* *_cpython"
