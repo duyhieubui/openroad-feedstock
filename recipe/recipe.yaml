@@ -42,7 +42,7 @@ source:
 
 build:
   # Supersede existing timestamp-numbered builds of this snapshot on duyhieu.
-  number: 202611280000
+  number: 202611280001
   skip: not (linux and x86_64)
 
 requirements:
@@ -65,6 +65,9 @@ requirements:
     - libgomp
     - libgl-devel
     - libopengl-devel
+    # Python 3.15 provides the library needed for embedding separately.
+    - if: linux and match(python, ">=3.15")
+      then: libpython
     - libxcb
     - python
     - qt-main 5.15.15.*

@@ -37,10 +37,10 @@ Current release info
 Installing openroad
 ===================
 
-Installing `openroad` from the `duyhieu` channel can be achieved by adding `duyhieu` to your channels with:
+Installing `openroad` from the `duyhieu/label/conda-forge` channel can be achieved by adding `duyhieu/label/conda-forge` to your channels with:
 
 ```
-conda config --add channels duyhieu
+conda config --add channels duyhieu/label/conda-forge
 conda config --set channel_priority strict
 ```
 
@@ -86,7 +86,7 @@ It is possible to list all of the versions of `openroad` available on your platf
 <summary>With conda</summary>
 
 ```
-conda search openroad --channel duyhieu
+conda search openroad --channel duyhieu/label/conda-forge
 ```
 
 </details>
@@ -95,7 +95,7 @@ conda search openroad --channel duyhieu
 <summary>With mamba</summary>
 
 ```
-mamba search openroad --channel duyhieu
+mamba search openroad --channel duyhieu/label/conda-forge
 ```
 
 </details>
@@ -104,7 +104,7 @@ mamba search openroad --channel duyhieu
 <summary>With pixi</summary>
 
 ```
-pixi search openroad --channel duyhieu
+pixi search openroad --channel duyhieu/label/conda-forge
 ```
 
 </details>
@@ -114,13 +114,13 @@ pixi search openroad --channel duyhieu
 
 ```
 # Search all versions available on your platform:
-mamba repoquery search openroad --channel duyhieu
+mamba repoquery search openroad --channel duyhieu/label/conda-forge
 
 # List packages depending on `openroad`:
-mamba repoquery whoneeds openroad --channel duyhieu
+mamba repoquery whoneeds openroad --channel duyhieu/label/conda-forge
 
 # List dependencies of `openroad`:
-mamba repoquery depends openroad --channel duyhieu
+mamba repoquery depends openroad --channel duyhieu/label/conda-forge
 ```
 
 </details>
