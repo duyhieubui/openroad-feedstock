@@ -1,0 +1,23 @@
+--- a/src/Main.cc
++++ b/src/Main.cc
+@@ -208,14 +208,20 @@
+   std::array locales = {"en_US.UTF-8", "C.UTF-8", "C"};
+   for (auto locale : locales) {
+     if (std::setlocale(LC_ALL, locale) != nullptr) {
++#ifdef _WIN32
++      _putenv_s("LC_ALL", locale);
++#else
+       setenv("LC_ALL", locale, /* override */ 1);
++#endif
+       break;
+     }
+   }
+ 
+   // Generate a stacktrace on crash
+   signal(SIGABRT, handler);
++#ifdef SIGBUS
+   signal(SIGBUS, handler);
++#endif
+   signal(SIGFPE, handler);
+   signal(SIGILL, handler);
+   signal(SIGSEGV, handler);
