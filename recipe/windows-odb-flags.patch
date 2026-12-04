@@ -1,0 +1,598 @@
+Use uniform 32-bit allocation units for OpenDB serialized flag bit fields.
+MSVC separates adjacent fields whose underlying storage sizes differ.
+The one-bit fields keep their offsets and the public accessors stay bool.
+
+--- a/src/odb/src/db/dbCellEdgeSpacing.h
++++ b/src/odb/src/db/dbCellEdgeSpacing.h
+@@ -17,9 +17,9 @@
+ struct dbCellEdgeSpacingFlags
+ {
+-  bool except_abutted : 1;
+-  bool except_non_filler_in_between : 1;
+-  bool optional : 1;
+-  bool soft : 1;
+-  bool exact : 1;
++  uint32_t except_abutted : 1;
++  uint32_t except_non_filler_in_between : 1;
++  uint32_t optional : 1;
++  uint32_t soft : 1;
++  uint32_t exact : 1;
+   uint32_t spare_bits : 27;
+ };
+--- a/src/odb/src/db/dbGCellGrid.h
++++ b/src/odb/src/db/dbGCellGrid.h
+@@ -27,6 +27,6 @@
+ struct dbGCellGridFlags
+ {
+-  bool x_grid_valid : 1;
+-  bool y_grid_valid : 1;
++  uint32_t x_grid_valid : 1;
++  uint32_t y_grid_valid : 1;
+   uint32_t spare_bits : 30;
+ };
+--- a/src/odb/src/db/dbMarker.h
++++ b/src/odb/src/db/dbMarker.h
+@@ -37,7 +37,7 @@
+ struct dbMarkerFlags
+ {
+-  bool visited : 1;
+-  bool visible : 1;
+-  bool waived : 1;
++  uint32_t visited : 1;
++  uint32_t visible : 1;
++  uint32_t waived : 1;
+   uint32_t spare_bits : 29;
+ };
+--- a/src/odb/src/db/dbTechLayer.h
++++ b/src/odb/src/db/dbTechLayer.h
+@@ -55,15 +55,15 @@
+   dbTechLayerDir::Value direction : 4;
+   dbTechLayerMinStepType::Value minstep_type : 2;
+-  bool has_max_width : 1;
+-  bool has_thickness : 1;
+-  bool has_area : 1;
+-  bool has_protrusion : 1;
+-  bool has_alias : 1;
+-  bool has_xy_pitch : 1;
+-  bool has_xy_offset : 1;
+-  bool rect_only : 1;
+-  bool right_way_on_grid_only : 1;
+-  bool right_way_on_grid_only_check_mask : 1;
+-  bool rect_only_except_non_core_pins : 1;
++  uint32_t has_max_width : 1;
++  uint32_t has_thickness : 1;
++  uint32_t has_area : 1;
++  uint32_t has_protrusion : 1;
++  uint32_t has_alias : 1;
++  uint32_t has_xy_pitch : 1;
++  uint32_t has_xy_offset : 1;
++  uint32_t rect_only : 1;
++  uint32_t right_way_on_grid_only : 1;
++  uint32_t right_way_on_grid_only_check_mask : 1;
++  uint32_t rect_only_except_non_core_pins : 1;
+   uint32_t lef58_type : 5;
+   uint32_t spare_bits : 4;
+--- a/src/odb/src/db/dbTechLayerAreaRule.h
++++ b/src/odb/src/db/dbTechLayerAreaRule.h
+@@ -19,5 +19,5 @@
+ struct dbTechLayerAreaRuleFlags
+ {
+-  bool except_rectangle : 1;
++  uint32_t except_rectangle : 1;
+   uint32_t overlap : 2;
+   uint32_t spare_bits : 29;
+--- a/src/odb/src/db/dbTechLayerArraySpacingRule.h
++++ b/src/odb/src/db/dbTechLayerArraySpacingRule.h
+@@ -19,8 +19,8 @@
+ struct dbTechLayerArraySpacingRuleFlags
+ {
+-  bool parallel_overlap : 1;
+-  bool long_array : 1;
+-  bool via_width_valid : 1;
+-  bool within_valid : 1;
++  uint32_t parallel_overlap : 1;
++  uint32_t long_array : 1;
++  uint32_t via_width_valid : 1;
++  uint32_t within_valid : 1;
+   uint32_t spare_bits : 28;
+ };
+--- a/src/odb/src/db/dbTechLayerCornerSpacingRule.h
++++ b/src/odb/src/db/dbTechLayerCornerSpacingRule.h
+@@ -20,17 +20,17 @@
+ struct dbTechLayerCornerSpacingRuleFlags
+ {
+-  bool corner_type : 1;
+-  bool same_mask : 1;
+-  bool corner_only : 1;
+-  bool except_eol : 1;
+-  bool except_jog_length : 1;
+-  bool edge_length_valid : 1;
+-  bool include_shape : 1;
+-  bool min_length_valid : 1;
+-  bool except_notch : 1;
+-  bool except_notch_length_valid : 1;
+-  bool except_same_net : 1;
+-  bool except_same_metal : 1;
+-  bool corner_to_corner : 1;
++  uint32_t corner_type : 1;
++  uint32_t same_mask : 1;
++  uint32_t corner_only : 1;
++  uint32_t except_eol : 1;
++  uint32_t except_jog_length : 1;
++  uint32_t edge_length_valid : 1;
++  uint32_t include_shape : 1;
++  uint32_t min_length_valid : 1;
++  uint32_t except_notch : 1;
++  uint32_t except_notch_length_valid : 1;
++  uint32_t except_same_net : 1;
++  uint32_t except_same_metal : 1;
++  uint32_t corner_to_corner : 1;
+   uint32_t spare_bits : 19;
+ };
+--- a/src/odb/src/db/dbTechLayerCutClassRule.h
++++ b/src/odb/src/db/dbTechLayerCutClassRule.h
+@@ -17,6 +17,6 @@
+ struct dbTechLayerCutClassRuleFlags
+ {
+-  bool length_valid : 1;
+-  bool cuts_valid : 1;
++  uint32_t length_valid : 1;
++  uint32_t cuts_valid : 1;
+   uint32_t spare_bits : 30;
+ };
+--- a/src/odb/src/db/dbTechLayerCutEnclosureRule.h
++++ b/src/odb/src/db/dbTechLayerCutEnclosureRule.h
+@@ -19,27 +19,27 @@
+ {
+   uint32_t type : 2;
+-  bool cut_class_valid : 1;
+-  bool above : 1;
+-  bool below : 1;
+-  bool eol_min_length_valid : 1;
+-  bool eol_only : 1;
+-  bool short_edge_on_eol : 1;
+-  bool side_spacing_valid : 1;
+-  bool end_spacing_valid : 1;
+-  bool off_center_line : 1;
+-  bool width_valid : 1;
+-  bool include_abutted : 1;
+-  bool except_extra_cut : 1;
+-  bool prl : 1;
+-  bool no_shared_edge : 1;
+-  bool length_valid : 1;
+-  bool extra_cut_valid : 1;
+-  bool extra_only : 1;
+-  bool redundant_cut_valid : 1;
+-  bool parallel_valid : 1;
+-  bool second_parallel_valid : 1;
+-  bool second_par_within_valid : 1;
+-  bool below_enclosure_valid : 1;
+-  bool concave_corners_valid : 1;
++  uint32_t cut_class_valid : 1;
++  uint32_t above : 1;
++  uint32_t below : 1;
++  uint32_t eol_min_length_valid : 1;
++  uint32_t eol_only : 1;
++  uint32_t short_edge_on_eol : 1;
++  uint32_t side_spacing_valid : 1;
++  uint32_t end_spacing_valid : 1;
++  uint32_t off_center_line : 1;
++  uint32_t width_valid : 1;
++  uint32_t include_abutted : 1;
++  uint32_t except_extra_cut : 1;
++  uint32_t prl : 1;
++  uint32_t no_shared_edge : 1;
++  uint32_t length_valid : 1;
++  uint32_t extra_cut_valid : 1;
++  uint32_t extra_only : 1;
++  uint32_t redundant_cut_valid : 1;
++  uint32_t parallel_valid : 1;
++  uint32_t second_parallel_valid : 1;
++  uint32_t second_par_within_valid : 1;
++  uint32_t below_enclosure_valid : 1;
++  uint32_t concave_corners_valid : 1;
+   uint32_t spare_bits : 7;
+ };
+--- a/src/odb/src/db/dbTechLayerCutSpacingRule.h
++++ b/src/odb/src/db/dbTechLayerCutSpacingRule.h
+@@ -19,43 +19,43 @@
+ struct dbTechLayerCutSpacingRuleFlags
+ {
+-  bool center_to_center : 1;
+-  bool same_net : 1;
+-  bool same_metal : 1;
+-  bool same_via : 1;
++  uint32_t center_to_center : 1;
++  uint32_t same_net : 1;
++  uint32_t same_metal : 1;
++  uint32_t same_via : 1;
+   uint32_t cut_spacing_type : 3;
+-  bool stack : 1;
+-  bool orthogonal_spacing_valid : 1;
+-  bool above_width_enclosure_valid : 1;
+-  bool short_edge_only : 1;
+-  bool concave_corner_width : 1;
+-  bool concave_corner_parallel : 1;
+-  bool concave_corner_edge_length : 1;
+-  bool concave_corner : 1;
+-  bool extension_valid : 1;
+-  bool non_eol_convex_corner : 1;
+-  bool eol_width_valid : 1;
+-  bool min_length_valid : 1;
+-  bool above_width_valid : 1;
+-  bool mask_overlap : 1;
+-  bool wrong_direction : 1;
++  uint32_t stack : 1;
++  uint32_t orthogonal_spacing_valid : 1;
++  uint32_t above_width_enclosure_valid : 1;
++  uint32_t short_edge_only : 1;
++  uint32_t concave_corner_width : 1;
++  uint32_t concave_corner_parallel : 1;
++  uint32_t concave_corner_edge_length : 1;
++  uint32_t concave_corner : 1;
++  uint32_t extension_valid : 1;
++  uint32_t non_eol_convex_corner : 1;
++  uint32_t eol_width_valid : 1;
++  uint32_t min_length_valid : 1;
++  uint32_t above_width_valid : 1;
++  uint32_t mask_overlap : 1;
++  uint32_t wrong_direction : 1;
+   uint32_t adjacent_cuts : 2;
+-  bool exact_aligned : 1;
+-  bool cut_class_to_all : 1;
+-  bool no_prl : 1;
+-  bool same_mask : 1;
+-  bool except_same_pgnet : 1;
+-  bool side_parallel_overlap : 1;
+-  bool except_same_net : 1;
+-  bool except_same_metal : 1;
+-  bool except_same_metal_overlap : 1;
+-  bool except_same_via : 1;
+-  bool above : 1;
+-  bool except_two_edges : 1;
+-  bool two_cuts_valid : 1;
+-  bool same_cut : 1;
+-  bool long_edge_only : 1;
+-  bool prl_valid : 1;
+-  bool below : 1;
+-  bool par_within_enclosure_valid : 1;
++  uint32_t exact_aligned : 1;
++  uint32_t cut_class_to_all : 1;
++  uint32_t no_prl : 1;
++  uint32_t same_mask : 1;
++  uint32_t except_same_pgnet : 1;
++  uint32_t side_parallel_overlap : 1;
++  uint32_t except_same_net : 1;
++  uint32_t except_same_metal : 1;
++  uint32_t except_same_metal_overlap : 1;
++  uint32_t except_same_via : 1;
++  uint32_t above : 1;
++  uint32_t except_two_edges : 1;
++  uint32_t two_cuts_valid : 1;
++  uint32_t same_cut : 1;
++  uint32_t long_edge_only : 1;
++  uint32_t prl_valid : 1;
++  uint32_t below : 1;
++  uint32_t par_within_enclosure_valid : 1;
+   uint32_t spare_bits : 22;
+ };
+--- a/src/odb/src/db/dbTechLayerCutSpacingTableDefRule.h
++++ b/src/odb/src/db/dbTechLayerCutSpacingTableDefRule.h
+@@ -25,27 +25,27 @@
+ struct dbTechLayerCutSpacingTableDefRuleFlags
+ {
+-  bool default_valid : 1;
+-  bool same_mask : 1;
+-  bool same_net : 1;
+-  bool same_metal : 1;
+-  bool same_via : 1;
+-  bool layer_valid : 1;
+-  bool no_stack : 1;
+-  bool non_zero_enclosure : 1;
+-  bool prl_for_aligned_cut : 1;
+-  bool center_to_center_valid : 1;
+-  bool center_and_edge_valid : 1;
+-  bool no_prl : 1;
+-  bool prl_valid : 1;
+-  bool max_x_y : 1;
+-  bool end_extension_valid : 1;
+-  bool side_extension_valid : 1;
+-  bool exact_aligned_spacing_valid : 1;
+-  bool horizontal : 1;
+-  bool prl_horizontal : 1;
+-  bool vertical : 1;
+-  bool prl_vertical : 1;
+-  bool non_opposite_enclosure_spacing_valid : 1;
+-  bool opposite_enclosure_resize_spacing_valid : 1;
++  uint32_t default_valid : 1;
++  uint32_t same_mask : 1;
++  uint32_t same_net : 1;
++  uint32_t same_metal : 1;
++  uint32_t same_via : 1;
++  uint32_t layer_valid : 1;
++  uint32_t no_stack : 1;
++  uint32_t non_zero_enclosure : 1;
++  uint32_t prl_for_aligned_cut : 1;
++  uint32_t center_to_center_valid : 1;
++  uint32_t center_and_edge_valid : 1;
++  uint32_t no_prl : 1;
++  uint32_t prl_valid : 1;
++  uint32_t max_x_y : 1;
++  uint32_t end_extension_valid : 1;
++  uint32_t side_extension_valid : 1;
++  uint32_t exact_aligned_spacing_valid : 1;
++  uint32_t horizontal : 1;
++  uint32_t prl_horizontal : 1;
++  uint32_t vertical : 1;
++  uint32_t prl_vertical : 1;
++  uint32_t non_opposite_enclosure_spacing_valid : 1;
++  uint32_t opposite_enclosure_resize_spacing_valid : 1;
+   uint32_t spare_bits : 9;
+ };
+--- a/src/odb/src/db/dbTechLayerEolExtensionRule.h
++++ b/src/odb/src/db/dbTechLayerEolExtensionRule.h
+@@ -17,5 +17,5 @@
+ struct dbTechLayerEolExtensionRuleFlags
+ {
+-  bool parallel_only : 1;
++  uint32_t parallel_only : 1;
+   uint32_t spare_bits : 31;
+ };
+--- a/src/odb/src/db/dbTechLayerEolKeepOutRule.h
++++ b/src/odb/src/db/dbTechLayerEolKeepOutRule.h
+@@ -17,7 +17,7 @@
+ struct dbTechLayerEolKeepOutRuleFlags
+ {
+-  bool class_valid : 1;
+-  bool corner_only : 1;
+-  bool except_within : 1;
++  uint32_t class_valid : 1;
++  uint32_t corner_only : 1;
++  uint32_t except_within : 1;
+   uint32_t spare_bits : 29;
+ };
+--- a/src/odb/src/db/dbTechLayerKeepOutZoneRule.h
++++ b/src/odb/src/db/dbTechLayerKeepOutZoneRule.h
+@@ -17,9 +17,9 @@
+ struct dbTechLayerKeepOutZoneRuleFlags
+ {
+-  bool same_mask : 1;
+-  bool same_metal : 1;
+-  bool diff_metal : 1;
+-  bool except_aligned_side : 1;
+-  bool except_aligned_end : 1;
++  uint32_t same_mask : 1;
++  uint32_t same_metal : 1;
++  uint32_t diff_metal : 1;
++  uint32_t except_aligned_side : 1;
++  uint32_t except_aligned_end : 1;
+   uint32_t spare_bits : 27;
+ };
+--- a/src/odb/src/db/dbTechLayerMinCutRule.h
++++ b/src/odb/src/db/dbTechLayerMinCutRule.h
+@@ -18,13 +18,13 @@
+ struct dbTechLayerMinCutRuleFlags
+ {
+-  bool per_cut_class : 1;
+-  bool within_cut_dist_valid : 1;
+-  bool from_above : 1;
+-  bool from_below : 1;
+-  bool length_valid : 1;
+-  bool area_valid : 1;
+-  bool area_within_dist_valid : 1;
+-  bool same_metal_overlap : 1;
+-  bool fully_enclosed : 1;
++  uint32_t per_cut_class : 1;
++  uint32_t within_cut_dist_valid : 1;
++  uint32_t from_above : 1;
++  uint32_t from_below : 1;
++  uint32_t length_valid : 1;
++  uint32_t area_valid : 1;
++  uint32_t area_within_dist_valid : 1;
++  uint32_t same_metal_overlap : 1;
++  uint32_t fully_enclosed : 1;
+   uint32_t spare_bits : 23;
+ };
+--- a/src/odb/src/db/dbTechLayerMinStepRule.h
++++ b/src/odb/src/db/dbTechLayerMinStepRule.h
+@@ -16,14 +16,14 @@
+ struct dbTechLayerMinStepRuleFlags
+ {
+-  bool max_edges_valid : 1;
+-  bool min_adj_length1_valid : 1;
+-  bool no_between_eol : 1;
+-  bool min_adj_length2_valid : 1;
+-  bool convex_corner : 1;
+-  bool min_between_length_valid : 1;
+-  bool except_same_corners : 1;
+-  bool concave_corner : 1;
+-  bool except_rectangle : 1;
+-  bool no_adjacent_eol : 1;
++  uint32_t max_edges_valid : 1;
++  uint32_t min_adj_length1_valid : 1;
++  uint32_t no_between_eol : 1;
++  uint32_t min_adj_length2_valid : 1;
++  uint32_t convex_corner : 1;
++  uint32_t min_between_length_valid : 1;
++  uint32_t except_same_corners : 1;
++  uint32_t concave_corner : 1;
++  uint32_t except_rectangle : 1;
++  uint32_t no_adjacent_eol : 1;
+   uint32_t spare_bits : 22;
+ };
+--- a/src/odb/src/db/dbTechLayerSpacingEolRule.h
++++ b/src/odb/src/db/dbTechLayerSpacingEolRule.h
+@@ -22,45 +22,45 @@
+ struct dbTechLayerSpacingEolRuleFlags
+ {
+-  bool exact_width_valid : 1;
+-  bool wrong_dir_spacing_valid : 1;
+-  bool opposite_width_valid : 1;
+-  bool within_valid : 1;
+-  bool wrong_dir_within_valid : 1;
+-  bool same_mask_valid : 1;
+-  bool except_exact_width_valid : 1;
+-  bool fill_concave_corner_valid : 1;
+-  bool withcut_valid : 1;
+-  bool cut_class_valid : 1;
+-  bool with_cut_above_valid : 1;
+-  bool enclosure_end_valid : 1;
+-  bool enclosure_end_within_valid : 1;
+-  bool end_prl_spacing_valid : 1;
+-  bool prl_valid : 1;
+-  bool end_to_end_valid : 1;
+-  bool cut_spaces_valid : 1;
+-  bool extension_valid : 1;
+-  bool wrong_dir_extension_valid : 1;
+-  bool other_end_width_valid : 1;
+-  bool max_length_valid : 1;
+-  bool min_length_valid : 1;
+-  bool two_sides_valid : 1;
+-  bool equal_rect_width_valid : 1;
+-  bool parallel_edge_valid : 1;
+-  bool subtract_eol_width_valid : 1;
+-  bool par_prl_valid : 1;
+-  bool par_min_length_valid : 1;
+-  bool two_edges_valid : 1;
+-  bool same_metal_valid : 1;
+-  bool non_eol_corner_only_valid : 1;
+-  bool parallel_same_mask_valid : 1;
+-  bool enclose_cut_valid : 1;
+-  bool below_valid : 1;
+-  bool above_valid : 1;
+-  bool cut_spacing_valid : 1;
+-  bool all_cuts_valid : 1;
+-  bool to_concave_corner_valid : 1;
+-  bool min_adjacent_length_valid : 1;
+-  bool two_min_adj_length_valid : 1;
+-  bool to_notch_length_valid : 1;
++  uint32_t exact_width_valid : 1;
++  uint32_t wrong_dir_spacing_valid : 1;
++  uint32_t opposite_width_valid : 1;
++  uint32_t within_valid : 1;
++  uint32_t wrong_dir_within_valid : 1;
++  uint32_t same_mask_valid : 1;
++  uint32_t except_exact_width_valid : 1;
++  uint32_t fill_concave_corner_valid : 1;
++  uint32_t withcut_valid : 1;
++  uint32_t cut_class_valid : 1;
++  uint32_t with_cut_above_valid : 1;
++  uint32_t enclosure_end_valid : 1;
++  uint32_t enclosure_end_within_valid : 1;
++  uint32_t end_prl_spacing_valid : 1;
++  uint32_t prl_valid : 1;
++  uint32_t end_to_end_valid : 1;
++  uint32_t cut_spaces_valid : 1;
++  uint32_t extension_valid : 1;
++  uint32_t wrong_dir_extension_valid : 1;
++  uint32_t other_end_width_valid : 1;
++  uint32_t max_length_valid : 1;
++  uint32_t min_length_valid : 1;
++  uint32_t two_sides_valid : 1;
++  uint32_t equal_rect_width_valid : 1;
++  uint32_t parallel_edge_valid : 1;
++  uint32_t subtract_eol_width_valid : 1;
++  uint32_t par_prl_valid : 1;
++  uint32_t par_min_length_valid : 1;
++  uint32_t two_edges_valid : 1;
++  uint32_t same_metal_valid : 1;
++  uint32_t non_eol_corner_only_valid : 1;
++  uint32_t parallel_same_mask_valid : 1;
++  uint32_t enclose_cut_valid : 1;
++  uint32_t below_valid : 1;
++  uint32_t above_valid : 1;
++  uint32_t cut_spacing_valid : 1;
++  uint32_t all_cuts_valid : 1;
++  uint32_t to_concave_corner_valid : 1;
++  uint32_t min_adjacent_length_valid : 1;
++  uint32_t two_min_adj_length_valid : 1;
++  uint32_t to_notch_length_valid : 1;
+   uint32_t spare_bits : 23;
+ };
+--- a/src/odb/src/db/dbTechLayerSpacingRule.h
++++ b/src/odb/src/db/dbTechLayerSpacingRule.h
+@@ -40,11 +40,11 @@
+   {
+     RuleType rule : 4;
+-    bool except_same_pgnet : 1;
+-    bool cut_stacking : 1;
+-    bool cut_center_to_center : 1;
+-    bool cut_same_net : 1;
+-    bool cut_parallel_overlap : 1;
+-    bool notch_length : 1;
+-    bool end_of_notch_width : 1;
++    uint32_t except_same_pgnet : 1;
++    uint32_t cut_stacking : 1;
++    uint32_t cut_center_to_center : 1;
++    uint32_t cut_same_net : 1;
++    uint32_t cut_parallel_overlap : 1;
++    uint32_t notch_length : 1;
++    uint32_t end_of_notch_width : 1;
+     uint32_t spare_bits : 21;
+   };
+--- a/src/odb/src/db/dbTechLayerSpacingTablePrlRule.h
++++ b/src/odb/src/db/dbTechLayerSpacingTablePrlRule.h
+@@ -22,7 +22,7 @@
+ struct dbTechLayerSpacingTablePrlRuleFlags
+ {
+-  bool wrong_direction : 1;
+-  bool same_mask : 1;
+-  bool exceept_eol : 1;
++  uint32_t wrong_direction : 1;
++  uint32_t same_mask : 1;
++  uint32_t exceept_eol : 1;
+   uint32_t spare_bits : 29;
+ };
+--- a/src/odb/src/db/dbTechLayerTwoWiresForbiddenSpcRule.h
++++ b/src/odb/src/db/dbTechLayerTwoWiresForbiddenSpcRule.h
+@@ -16,6 +16,6 @@
+ struct dbTechLayerTwoWiresForbiddenSpcRuleFlags
+ {
+-  bool min_exact_span_length : 1;
+-  bool max_exact_span_length : 1;
++  uint32_t min_exact_span_length : 1;
++  uint32_t max_exact_span_length : 1;
+   uint32_t spare_bits : 30;
+ };
+--- a/src/odb/src/db/dbTechLayerVoltageSpacing.h
++++ b/src/odb/src/db/dbTechLayerVoltageSpacing.h
+@@ -17,6 +17,6 @@
+ struct dbTechLayerVoltageSpacingFlags
+ {
+-  bool tocut_above : 1;
+-  bool tocut_below : 1;
++  uint32_t tocut_above : 1;
++  uint32_t tocut_below : 1;
+   uint32_t spare_bits : 30;
+ };
+--- a/src/odb/src/db/dbTechLayerWidthTableRule.h
++++ b/src/odb/src/db/dbTechLayerWidthTableRule.h
+@@ -17,6 +17,6 @@
+ struct dbTechLayerWidthTableRuleFlags
+ {
+-  bool wrong_direction : 1;
+-  bool orthogonal : 1;
++  uint32_t wrong_direction : 1;
++  uint32_t orthogonal : 1;
+   uint32_t spare_bits : 30;
+ };
+--- a/src/odb/src/db/dbTechLayerWrongDirSpacingRule.h
++++ b/src/odb/src/db/dbTechLayerWrongDirSpacingRule.h
+@@ -19,6 +19,6 @@
+ struct dbTechLayerWrongDirSpacingRuleFlags
+ {
+-  bool noneol_valid : 1;
+-  bool length_valid : 1;
++  uint32_t noneol_valid : 1;
++  uint32_t length_valid : 1;
+   uint32_t spare_bits : 30;
+ };
+--- a/src/odb/src/db/dbVia.h
++++ b/src/odb/src/db/dbVia.h
+@@ -29,5 +29,5 @@
+   uint32_t has_params : 1;
+   dbOrientType::Value orient : 4;
+-  bool default_via : 1;
++  uint32_t default_via : 1;
+   uint32_t spare_bits : 24;
+ };
