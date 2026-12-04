@@ -44,7 +44,8 @@ os.environ["PATH"] = str(msys) + os.pathsep + os.environ["PATH"]
 flags = f'/FI"{compat.as_posix()}/compat.h" /I"{compat.as_posix()}" /DWIN32_LEAN_AND_MEAN /DNOMINMAX /D_CRT_SECURE_NO_WARNINGS /bigobj'
 run("cmake", "-S", ".", "-B", "build", *common,
     f"-DCMAKE_C_COMPILER={clang}", f"-DCMAKE_CXX_COMPILER={clang}",
-    f"-DCMAKE_C_FLAGS={flags}", f"-DCMAKE_CXX_FLAGS={flags}",
+    # Preserve the Windows toolchain's defaults, including C++ exceptions.
+    f"-DCMAKE_C_FLAGS_INIT={flags}", f"-DCMAKE_CXX_FLAGS_INIT={flags}",
     f"-DCMAKE_INSTALL_PREFIX={library.as_posix()}",
     f"-DCMAKE_PREFIX_PATH={ortools.as_posix()};{library.as_posix()}",
     f"-DOPENROAD_VERSION={os.environ['PKG_VERSION']}",
