@@ -25,6 +25,9 @@ source:
   - url: https://codeload.github.com/The-OpenROAD-Project/abc/tar.gz/4c756ffb8dff7c583e80c7970d117abd3dfddb5c
     sha256: e4daab939d225ea85d418e553ab528e07924e0e4df8c94db1f9163235d82f507
     target_directory: third-party/abc
+    patches:
+      - if: win
+        then: abc-windows-build.patch
   - url: https://codeload.github.com/The-OpenROAD-Project/lemon-graph/tar.gz/refs/tags/1.3.1
     sha256: f829a87c357b193a97987293030cb086b8fc7ef000eac24899efd3b822f383d8
     target_directory: third_party/lemon
@@ -47,7 +50,7 @@ source:
 
 build:
   # Supersede existing timestamp-numbered builds of this snapshot on duyhieu.
-  number: 202611280002
+  number: ${{ 202611280003 if win else 202611280002 }}
   skip: not (x86_64 and (linux or win))
 
 requirements:
@@ -63,6 +66,9 @@ requirements:
     - if: win
       then:
         - clangxx
+        - m2-bash
+        - m2-coreutils
+        - m2-make
         - winflexbison
       else:
         - bison

@@ -39,6 +39,8 @@ clang = shutil.which("clang-cl")
 if not clang:
     raise RuntimeError("clang-cl was not found in the build environment")
 python = Path(sys.executable).as_posix()
+msys = build_library / "usr" / "bin"
+os.environ["PATH"] = str(msys) + os.pathsep + os.environ["PATH"]
 flags = f'/FI"{compat.as_posix()}/compat.h" /I"{compat.as_posix()}" /DWIN32_LEAN_AND_MEAN /DNOMINMAX /D_CRT_SECURE_NO_WARNINGS /bigobj'
 run("cmake", "-S", ".", "-B", "build", *common,
     f"-DCMAKE_C_COMPILER={clang}", f"-DCMAKE_CXX_COMPILER={clang}",
@@ -46,6 +48,7 @@ run("cmake", "-S", ".", "-B", "build", *common,
     f"-DCMAKE_INSTALL_PREFIX={library.as_posix()}",
     f"-DCMAKE_PREFIX_PATH={ortools.as_posix()};{library.as_posix()}",
     f"-DOPENROAD_VERSION={os.environ['PKG_VERSION']}",
+    f"-DABC_MAKE_EXECUTABLE={(msys / 'make.exe').as_posix()}",
     "-DUSE_SYSTEM_BOOST=ON", "-DENABLE_TESTS=OFF", "-DBUILD_GUI=OFF", "-DLINK_TIME_OPTIMIZATION=OFF",
     "-DUSE_TCL_READLINE=OFF", "-DTCL_READLINE_LIBRARY:FILEPATH=", "-DTCL_READLINE_H:PATH=",
     f"-DTCL_LIBRARY={(library / 'lib/tcl86t.lib').as_posix()}",
