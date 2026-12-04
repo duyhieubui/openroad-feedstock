@@ -21,3 +21,18 @@
    signal(SIGFPE, handler);
    signal(SIGILL, handler);
    signal(SIGSEGV, handler);
+@@ -465,7 +471,13 @@
+       init /= init_filename;
+       if (std::filesystem::is_regular_file(init)) {
+         if (!gui_enabled) {
+-          sourceTclFile(init.c_str(), true, true, interp);
++          const auto path = init.generic_u8string();
++          Tcl_DString quoted;
++          Tcl_DStringInit(&quoted);
++          Tcl_DStringAppendElement(
++              &quoted, reinterpret_cast<const char*>(path.c_str()));
++          sourceTclFile(Tcl_DStringValue(&quoted), true, true, interp);
++          Tcl_DStringFree(&quoted);
+         } else {
+           // need to delay loading of file until after GUI is completed
+           // initialized

@@ -19,6 +19,7 @@ source:
           - windows-posix-includes.patch
           - windows-console-progress.patch
           - windows-main.patch
+          - windows-routing.patch
   # These two revisions are the submodule gitlinks in the OpenROAD snapshot.
   - url: https://codeload.github.com/The-OpenROAD-Project/OpenSTA/tar.gz/857316ff001b2a8dbbdc5996944d08a6d38c87ab
     sha256: 84f7a5bd245449fad41d7db88c9f84bee6a6b16dfc783649b084b12c4803dac5
@@ -51,10 +52,19 @@ source:
   - url: https://codeload.github.com/google/re2/tar.gz/refs/tags/2024-04-01
     sha256: 3f6690c3393a613c3a0b566309cf04dc381d61470079b653afc47c67fb898198
     target_directory: third_party/re2
+  - if: win
+    then:
+      - url: https://codeload.github.com/boostorg/serialization/tar.gz/refs/tags/boost-1.88.0
+        sha256: d572baff26503789e33bbfb1fbf8b410a4c1f3da091e2c9be067f73491bbe662
+        target_directory: third_party/boost-serialization
+      - url: https://raw.githubusercontent.com/boostorg/boost/boost-1.88.0/LICENSE_1_0.txt
+        sha256: c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566
+        file_name: LICENSE_1_0.txt
+        target_directory: third_party/boost-serialization
 
 build:
   # Supersede existing timestamp-numbered builds of this snapshot on duyhieu.
-  number: ${{ 202611280008 if win else 202611280002 }}
+  number: ${{ 202611280009 if win else 202611280002 }}
   skip: not (x86_64 and (linux or win))
 
 requirements:
@@ -136,6 +146,8 @@ about:
     - third_party/absl/LICENSE
     - third_party/protobuf/LICENSE
     - third_party/re2/LICENSE
+    - if: win
+      then: third_party/boost-serialization/LICENSE_1_0.txt
 
 extra:
   recipe-maintainers:
