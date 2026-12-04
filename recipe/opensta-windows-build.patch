@@ -1,0 +1,12 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -326,8 +326,8 @@
+ # TCL files included as part of the executable are shoved into StaTclInitVar.cc.
+ # These files are encoded and shipped as part of the executable 
+ # so that they do not have to be installed on the client host.
+ add_custom_command(OUTPUT ${STA_TCL_INIT}
+-  COMMAND etc/TclEncode.tcl ${STA_TCL_INIT} tcl_inits ${STA_TCL_FILES}
++  COMMAND ${TCL_TCLSH} etc/TclEncode.tcl ${STA_TCL_INIT} tcl_inits ${STA_TCL_FILES}
+   WORKING_DIRECTORY ${STA_HOME}
+   DEPENDS ${STA_TCL_FILES} etc/TclEncode.tcl
+   )

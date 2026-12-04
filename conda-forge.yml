@@ -6,4 +6,5 @@ github:
   tooling_branch_name: main
 provider:
   linux_64: github_actions
+  win_64: github_actions
 upload_on_branch: main
