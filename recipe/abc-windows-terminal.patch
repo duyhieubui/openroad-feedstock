@@ -1,0 +1,10 @@
+--- a/src/sat/kissat/colors.c
++++ b/src/sat/kissat/colors.c
+@@ -1,6 +1,7 @@
+ #include "colors.h"
+ 
+ #if defined(WIN32) && !defined(__MINGW32__)
++#include <io.h>
+ #define isatty _isatty
+ #else
+ #include <unistd.h>
