@@ -1,0 +1,28 @@
+Use the standard UTC clock for seeding; Windows does not have CLOCK_REALTIME.
+
+--- a/src/sat/bmc/bmcMaj.c
++++ b/src/sat/bmc/bmcMaj.c
+@@ -1085,7 +1085,8 @@
+         srand(Seed); 
+     else {
+-        struct timespec ts;
+-        clock_gettime(CLOCK_REALTIME, &ts);
++        struct timespec ts = {0, 0};
++        if (timespec_get(&ts, TIME_UTC) != TIME_UTC)
++            ts.tv_sec = time(NULL);
+         unsigned int seed = (unsigned int)(ts.tv_sec ^ ts.tv_nsec);
+         srand(seed);
+     }
+--- a/src/aig/gia/giaLutCas.c
++++ b/src/aig/gia/giaLutCas.c
+@@ -184,7 +184,8 @@
+         srand(Seed); 
+     else {
+-        struct timespec ts;
+-        clock_gettime(CLOCK_REALTIME, &ts);
++        struct timespec ts = {0, 0};
++        if (timespec_get(&ts, TIME_UTC) != TIME_UTC)
++            ts.tv_sec = time(NULL);
+         unsigned int seed = (unsigned int)(ts.tv_sec ^ ts.tv_nsec);
+         srand(seed);
+     }
