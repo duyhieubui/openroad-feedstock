@@ -65,7 +65,7 @@ source:
 
 build:
   # Supersede existing timestamp-numbered builds of this snapshot on duyhieu.
-  number: ${{ 202611280013 if win else 202611280002 }}
+  number: ${{ 202611280014 if win else 202611280002 }}
   skip: not (x86_64 and (linux or win))
 
 requirements:
@@ -102,9 +102,7 @@ requirements:
     - yaml-cpp 0.8.*
     - zlib
     - if: win
-      then:
-        - lemon 1.3.1.*
-        - llvm-openmp
+      then: llvm-openmp
       else:
         - libgomp
         - libgl-devel

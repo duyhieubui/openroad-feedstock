@@ -15,6 +15,7 @@ library = Path(os.environ["LIBRARY_PREFIX"])
 build_library = Path(os.environ["BUILD_PREFIX"], "Library")
 ortools = root / "windows-deps"
 cudd = root / "windows-deps-cudd"
+lemon = root / "windows-deps-lemon"
 compat = root / "windows-compat"
 recipe = Path(os.environ["RECIPE_DIR"])
 shutil.copytree(recipe / "windows-compat", compat)
@@ -31,6 +32,17 @@ run("cmake", "-S", recipe / "windows-cudd", "-B", "build-cudd", *common,
     f"-DCMAKE_C_COMPILER={clang}", f"-DCMAKE_INSTALL_PREFIX={cudd.as_posix()}",
     f"-DCUDD_SOURCE_DIR={(root / 'third_party' / 'cudd').as_posix()}")
 run("cmake", "--build", "build-cudd", "--parallel", "2", "--target", "install")
+
+# Use OpenROAD's pinned Lemon fork, which supports C++20 allocators.
+run("cmake", "-S", "third_party/lemon", "-B", "build-lemon", *common,
+    f"-DCMAKE_C_COMPILER={clang}", f"-DCMAKE_CXX_COMPILER={clang}",
+    f"-DCMAKE_INSTALL_PREFIX={lemon.as_posix()}", "-DLEMON_THREADING=Win32",
+    *[f"-DLEMON_ENABLE_{solver}=OFF" for solver in ("GLPK", "ILOG", "COIN", "SOPLEX")])
+run("cmake", "--build", "build-lemon", "--parallel", "2", "--target", "lemon")
+# The pinned CMake script assigns the static archive to the default component.
+# Install from the library subdirectory to avoid unbuilt tools and examples.
+for component in ("Unspecified", "headers"):
+    run("cmake", "--install", "build-lemon/lemon", "--component", component)
 
 patch_dir = root / "third_party" / "or-tools" / "patches"
 for module, patch in (("absl", "abseil-cpp-20240722.0.patch"),
@@ -57,6 +69,7 @@ run("cmake", "-S", ".", "-B", "build", *common,
     f"-DCMAKE_C_FLAGS_INIT={flags}", f"-DCMAKE_CXX_FLAGS_INIT={flags}",
     f"-DCMAKE_INSTALL_PREFIX={library.as_posix()}",
     f"-DCMAKE_PREFIX_PATH={ortools.as_posix()};{library.as_posix()}",
+    f"-DLEMON_DIR={(root / 'build-lemon' / 'cmake').as_posix()}",
     f"-DOPENROAD_VERSION={os.environ['PKG_VERSION']}",
     f"-DABC_MAKE_EXECUTABLE={(msys / 'make.exe').as_posix()}",
     "-DUSE_SYSTEM_BOOST=ON", "-DENABLE_TESTS=OFF", "-DBUILD_GUI=OFF", "-DLINK_TIME_OPTIMIZATION=OFF",
