@@ -1,0 +1,14 @@
+#pragma once
+
+/* Windows x86-64 with the Universal C Runtime. */
+#define HAVE_ASSERT_H 1
+#define HAVE_IEEE_754 1
+#define HAVE_INTTYPES_H 1
+#define HAVE_POWL 1
+#define HAVE_STDDEF_H 1
+#define HAVE_STDINT_H 1
+#define HAVE_STDLIB_H 1
+#define HAVE_STRING_H 1
+#define PACKAGE_VERSION "@PROJECT_VERSION@"
+#define SIZEOF_INT 4
+#define SIZEOF_VOID_P @CMAKE_SIZEOF_VOID_P@

@@ -14,12 +14,24 @@ root = Path.cwd()
 library = Path(os.environ["LIBRARY_PREFIX"])
 build_library = Path(os.environ["BUILD_PREFIX"], "Library")
 ortools = root / "windows-deps"
+cudd = root / "windows-deps-cudd"
 compat = root / "windows-compat"
-shutil.copytree(Path(os.environ["RECIPE_DIR"], "windows-compat"), compat)
+recipe = Path(os.environ["RECIPE_DIR"])
+shutil.copytree(recipe / "windows-compat", compat)
 common = (
     "-G", "Ninja", "-DCMAKE_BUILD_TYPE=Release", "-DBUILD_SHARED_LIBS=OFF",
     "-DCMAKE_INSTALL_LIBDIR=lib",
 )
+clang = shutil.which("clang-cl")
+if not clang:
+    raise RuntimeError("clang-cl was not found in the build environment")
+
+# OpenSTA needs CUDD for its BDD-based power and simulation code.
+run("cmake", "-S", recipe / "windows-cudd", "-B", "build-cudd", *common,
+    f"-DCMAKE_C_COMPILER={clang}", f"-DCMAKE_INSTALL_PREFIX={cudd.as_posix()}",
+    f"-DCUDD_SOURCE_DIR={(root / 'third_party' / 'cudd').as_posix()}")
+run("cmake", "--build", "build-cudd", "--parallel", "2", "--target", "install")
+
 patch_dir = root / "third_party" / "or-tools" / "patches"
 for module, patch in (("absl", "abseil-cpp-20240722.0.patch"),
                       ("protobuf", "protobuf-v26.1.patch")):
@@ -35,9 +47,6 @@ run("cmake", "-S", "third_party/or-tools", "-B", "build-ortools", *common,
     "-DBUILD_EXAMPLES=OFF", "-DBUILD_SAMPLES=OFF", "-DBUILD_TESTING=OFF")
 run("cmake", "--build", "build-ortools", "--parallel", "2", "--target", "install")
 
-clang = shutil.which("clang-cl")
-if not clang:
-    raise RuntimeError("clang-cl was not found in the build environment")
 python = Path(sys.executable).as_posix()
 msys = build_library / "usr" / "bin"
 os.environ["PATH"] = str(msys) + os.pathsep + os.environ["PATH"]
@@ -52,7 +61,8 @@ run("cmake", "-S", ".", "-B", "build", *common,
     f"-DABC_MAKE_EXECUTABLE={(msys / 'make.exe').as_posix()}",
     "-DUSE_SYSTEM_BOOST=ON", "-DENABLE_TESTS=OFF", "-DBUILD_GUI=OFF", "-DLINK_TIME_OPTIMIZATION=OFF",
     "-DUSE_TCL_READLINE=OFF", "-DTCL_READLINE_LIBRARY:FILEPATH=", "-DTCL_READLINE_H:PATH=",
-    "-DCUDD_LIB:FILEPATH=",
+    f"-DCUDD_LIB:FILEPATH={(cudd / 'lib' / 'cudd.lib').as_posix()}",
+    f"-DCUDD_HEADER:FILEPATH={(cudd / 'include' / 'cudd.h').as_posix()}",
     f"-DTCL_LIBRARY={(library / 'lib/tcl86t.lib').as_posix()}",
     f"-DTCL_INCLUDE_PATH={(library / 'include').as_posix()}",
     f"-DTCL_TCLSH={(library / 'bin/tclsh.exe').as_posix()}",

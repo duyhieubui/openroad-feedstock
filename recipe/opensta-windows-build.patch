@@ -10,6 +10,17 @@
    WORKING_DIRECTORY ${STA_HOME}
    DEPENDS ${STA_TCL_FILES} etc/TclEncode.tcl
    )
+@@ -511,6 +511,10 @@
+   ${CMAKE_THREAD_LIBS_INIT}
+   ${CUDD_LIB}
+   )
+ 
++if(WIN32)
++  target_link_libraries(OpenSTA ws2_32 psapi)
++endif()
++
+ if (ZLIB_LIBRARIES)
+   target_link_libraries(OpenSTA ${ZLIB_LIBRARIES})
 --- a/app/StaMain.cc
 +++ b/app/StaMain.cc
 @@ -26,7 +26,8 @@
