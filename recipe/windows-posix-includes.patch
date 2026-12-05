@@ -1,0 +1,87 @@
+--- a/src/rmp/src/Restructure.cpp
++++ b/src/rmp/src/Restructure.cpp
+@@ -3,10 +3,6 @@
+ 
+ #include "rmp/Restructure.h"
+ 
+-#include <sys/types.h>
+-#include <sys/wait.h>
+-#include <unistd.h>
+-
+ #include <cstring>
+ #include <ctime>
+ #include <filesystem>
+--- a/src/rcx/src/extmain_v2.cpp
++++ b/src/rcx/src/extmain_v2.cpp
+@@ -1,9 +1,6 @@
+ // SPDX-License-Identifier: BSD-3-Clause
+ // Copyright (c) 2019-2025, The OpenROAD Authors
+ 
+-#include <sys/resource.h>
+-#include <unistd.h>
+-
+ #include <algorithm>
+ #include <cmath>
+ #include <cstdint>
+@@ -23,6 +20,7 @@
+ #include "rcx/extViaModel.h"
+ #include "rcx/ext_options.h"
+ #include "utl/Logger.h"
++#include "utl/mem_stats.h"
+ 
+ namespace rcx {
+ 
+@@ -49,10 +47,9 @@
+     return 0;
+   }
+ 
+-  struct rusage usage;
+-  if (getrusage(RUSAGE_SELF, &usage) == 0) {
+-    // Convert from KB to Mbytes
+-    int peak_rss = usage.ru_maxrss / 1024;
++  if (const auto peak_bytes = utl::getPeakRSS(); peak_bytes != 0) {
++    // Convert bytes to MiB.
++    int peak_rss = peak_bytes / (1024 * 1024);
+ 
+     if (n < 0) {
+       fprintf(stdout, "\t\t\t\tPeak Memory: %s    %6d MBytes\n", msg, peak_rss);
+--- a/src/utl/src/mem_stats.cpp
++++ b/src/utl/src/mem_stats.cpp
+@@ -9,8 +9,8 @@
+  */
+ 
+ #if defined(_WIN32)
+-#include <psapi.h>
+ #include <windows.h>
++#include <psapi.h>
+ 
+ #elif defined(__unix__) || defined(__unix) || defined(unix) \
+     || (defined(__APPLE__) && defined(__MACH__))
+@@ -47,9 +47,10 @@
+ {
+ #if defined(_WIN32)
+   /* Windows -------------------------------------------------- */
+-  PROCESS_MEMORY_COUNTERS info;
+-  GetProcessMemoryInfo(GetCurrentProcess(), &info, sizeof(info));
+-  return (size_t) info.PeakWorkingSetSize;
++  PROCESS_MEMORY_COUNTERS info{};
++  return GetProcessMemoryInfo(GetCurrentProcess(), &info, sizeof(info))
++             ? info.PeakWorkingSetSize
++             : 0;
+ 
+ #elif (defined(_AIX) || defined(__TOS__AIX__)) \
+     || (defined(__sun__) || defined(__sun)     \
+@@ -92,9 +93,10 @@
+ {
+ #if defined(_WIN32)
+   /* Windows -------------------------------------------------- */
+-  PROCESS_MEMORY_COUNTERS info;
+-  GetProcessMemoryInfo(GetCurrentProcess(), &info, sizeof(info));
+-  return (size_t) info.WorkingSetSize;
++  PROCESS_MEMORY_COUNTERS info{};
++  return GetProcessMemoryInfo(GetCurrentProcess(), &info, sizeof(info))
++             ? info.WorkingSetSize
++             : 0;
+ 
+ #elif defined(__APPLE__) && defined(__MACH__)
+   /* OSX ------------------------------------------------------ */

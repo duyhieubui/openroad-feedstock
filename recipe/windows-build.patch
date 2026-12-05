@@ -1,0 +1,147 @@
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -152,7 +152,7 @@
+   message(STATUS "GTest: ${GTest_VERSION}")
+ endif()
+ 
+-find_package(Python3 COMPONENTS Development REQUIRED)
++find_package(Python3 COMPONENTS Interpreter Development REQUIRED)
+ option(BUILD_PYTHON "Build the Python3 interface" ON)
+ 
+ option(ALLOW_WARNINGS "Flag to allow compilation with compiler warnings: on by default" ON)
+--- a/src/cmake/messages.cmake
++++ b/src/cmake/messages.cmake
+@@ -13,6 +13,11 @@
+ 
+ function(messages)
+ 
++  # This optional documentation target uses the POSIX shell toolchain.
++  if(WIN32)
++    return()
++  endif()
++
+   # Parse args
+   set(options LOCAL)
+   set(oneValueArgs TARGET OUTPUT_DIR SOURCE_DIR)
+--- a/src/cmake/swig_lib.cmake
++++ b/src/cmake/swig_lib.cmake
+@@ -138,7 +138,7 @@
+     set(LANG_INIT ${CMAKE_CURRENT_BINARY_DIR}/${ARG_NAME}-${ARG_LANGUAGE}InitVar.cc)
+ 
+     add_custom_command(OUTPUT ${LANG_INIT}
+-      COMMAND ${CMAKE_SOURCE_DIR}/etc/file_to_string.py
++      COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/etc/file_to_string.py
+       --inputs ${ARG_SCRIPTS}
+       --output ${LANG_INIT}
+       --varname ${ARG_NAME}_${ARG_LANGUAGE}_inits
+--- a/src/stt/CMakeLists.txt
++++ b/src/stt/CMakeLists.txt
+@@ -14,7 +14,7 @@
+ set(POST9_CPP ${CMAKE_CURRENT_BINARY_DIR}/POST9.cpp)
+ 
+ add_custom_command(OUTPUT ${POWV9_CPP}
+-  COMMAND ${CMAKE_SOURCE_DIR}/etc/file_to_string.py 
++  COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/etc/file_to_string.py
+   --inputs ${POWV9_DAT} 
+   --output ${POWV9_CPP}
+   --varname powv9 
+@@ -23,5 +23,5 @@
+ )
+ 
+ add_custom_command(OUTPUT ${POST9_CPP}
+-  COMMAND ${PROJECT_SOURCE_DIR}/etc/file_to_string.py 
++  COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/etc/file_to_string.py
+   --inputs ${POST9_DAT} 
+--- a/src/drt/src/dr/FlexDR.cpp
++++ b/src/drt/src/dr/FlexDR.cpp
+@@ -9,6 +9,7 @@
+ #include <cmath>
+ #include <cstdint>
+ #include <cstdio>
++#include <filesystem>
+ #include <fstream>
+ #include <iomanip>
+ #include <ios>
+@@ -236,7 +237,8 @@
+                                debugSettings_->box.xMin(),
+                                debugSettings_->box.yMin());
+     }
+-    if (mkdir(workerPath.c_str(), 0777) != 0) {
++    std::error_code ec;
++    if (!std::filesystem::create_directory(workerPath, ec)) {
+       logger_->error(
+           DRT, 152, "Directory {} could not be created.", workerPath);
+     }
+--- a/src/utl/src/ScopedTemporaryFile.cpp
++++ b/src/utl/src/ScopedTemporaryFile.cpp
+@@ -4,6 +4,11 @@
+ #include <unistd.h>
+ 
+ #include <cerrno>
++#ifdef _WIN32
++#include <fcntl.h>
++#include <sys/stat.h>
++#include <cstdlib>
++#endif
+ #include <cstdio>
+ #include <cstring>
+ #include <exception>
+@@ -38,8 +43,20 @@
+ 
+ ScopedTemporaryFile::ScopedTemporaryFile(Logger* logger) : logger_(logger)
+ {
++#ifdef _WIN32
++  const auto temp = fs::temp_directory_path() / "openroad_XXXXXX";
++  const auto path = temp.string();
++  if (path.size() < sizeof(path_)) {
++    std::strcpy(path_, path.c_str());
++    if (_mktemp_s(path_, sizeof(path_)) == 0) {
++      fd_ = _open(path_, _O_RDWR | _O_CREAT | _O_EXCL | _O_BINARY,
++                  _S_IREAD | _S_IWRITE);
++    }
++  }
++#else
+   strncpy(path_, "/tmp/openroad_CFileUtilsTest_XXXXXX", sizeof(path_) - 1);
+   fd_ = mkstemp(path_);
++#endif
+   if (fd_ < 0) {
+     logger_->error(UTL, 5, "could not create temp file");
+   }
+@@ -55,13 +72,13 @@
+ ScopedTemporaryFile::~ScopedTemporaryFile()
+ {
+   if (fd_ >= 0) {
+-    if (unlink(path_) < 0) {
+-      logger_->warn(UTL, 8, "could not unlink temp file at {}", path_);
+-    }
+     if (fclose(file_) < 0) {
+       std::string error = strerror(errno);
+       logger_->warn(UTL, 9, "could not close temp file: {}", error);
+     }
++    if (unlink(path_) < 0) {
++      logger_->warn(UTL, 8, "could not unlink temp file at {}", path_);
++    }
+   }
+ }
+ 
+--- a/src/utl/src/SuppressStdout.cpp
++++ b/src/utl/src/SuppressStdout.cpp
+@@ -19,11 +19,16 @@
+     return;
+   }
+ 
+-  const int dev_null_fd = open("/dev/null", O_WRONLY);
++#ifdef _WIN32
++  const char* dev_null = "NUL";
++#else
++  const char* dev_null = "/dev/null";
++#endif
++  const int dev_null_fd = open(dev_null, O_WRONLY);
+   if (dev_null_fd < 0) {
+     close(saved_fd_);
+     saved_fd_ = -1;
+-    logger_->error(UTL, 74, "Failed to open /dev/null");
++    logger_->error(UTL, 74, "Failed to open {}", dev_null);
+     return;
+   }
+ 
