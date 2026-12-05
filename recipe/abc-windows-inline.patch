@@ -1,0 +1,121 @@
+Remove Visual Studio 6-era definitions of the standard inline keyword.
+The current Windows compiler supports inline, and MSVC's standard library
+rejects headers that define it as a macro.
+
+--- a/src/aig/miniaig/ndr.h
++++ b/src/aig/miniaig/ndr.h
+@@ -39,5 +39,2 @@
+ 
+-#ifdef _WIN32
+-#define inline __inline
+-#endif
+ 
+--- a/src/bdd/extrab/extraBdd.h
++++ b/src/bdd/extrab/extraBdd.h
+@@ -32,5 +32,2 @@
+ 
+-#ifdef _WIN32
+-#define inline __inline // compatible with MS VS 6.0
+-#endif
+ 
+--- a/src/bdd/extrab/extraLutCas.h
++++ b/src/bdd/extrab/extraLutCas.h
+@@ -25,5 +25,2 @@
+ 
+-#ifdef _WIN32
+-#define inline __inline // compatible with MS VS 6.0
+-#endif
+ 
+--- a/src/bool/kit/cloud.h
++++ b/src/bool/kit/cloud.h
+@@ -33,5 +33,2 @@
+ 
+-#ifdef _WIN32
+-#define inline __inline // compatible with MS VS 6.0
+-#endif
+ 
+--- a/src/bool/kit/kitPerm.c
++++ b/src/bool/kit/kitPerm.c
+@@ -26,5 +26,3 @@
+ #include "kit.h"
+ 
+-#define inline __inline // compatible with MS VS 6.0
+-
+ //ABC_NAMESPACE_IMPL_START
+--- a/src/bool/lucky/luckyInt.h
++++ b/src/bool/lucky/luckyInt.h
+@@ -44,3 +44,2 @@
+ #define true 1
+-#define inline __inline  // compatible with MS VS 6.0
+ #define ABC_ALLOC(type, num)    ((type *) malloc(sizeof(type) * (num)))
+--- a/src/map/fpga/fpgaInt.h
++++ b/src/map/fpga/fpgaInt.h
+@@ -46,5 +46,2 @@
+ 
+-#ifdef _WIN32
+-#define inline __inline // compatible with MS VS 6.0
+-#endif
+ 
+--- a/src/misc/bar/bar.h
++++ b/src/misc/bar/bar.h
+@@ -24,5 +24,2 @@
+ 
+-#ifdef _WIN32
+-#define inline __inline // compatible with MS VS 6.0
+-#endif
+ 
+--- a/src/misc/bbl/bblif.h
++++ b/src/misc/bbl/bblif.h
+@@ -194,6 +194,2 @@
+ 
+-#ifdef _WIN32
+-#define inline __inline
+-#endif
+-
+ ////////////////////////////////////////////////////////////////////////
+--- a/src/misc/extra/extra.h
++++ b/src/misc/extra/extra.h
+@@ -32,5 +32,2 @@
+ 
+-#ifdef _WIN32
+-#define inline __inline // compatible with MS VS 6.0
+-#endif
+ 
+--- a/src/misc/extra/extraZddTrunc.c
++++ b/src/misc/extra/extraZddTrunc.c
+@@ -26,5 +26,2 @@
+ 
+-#ifdef _WIN32
+-#define inline __inline // compatible with MS VS 6.0
+-#endif
+ 
+--- a/src/misc/hash/hash.h
++++ b/src/misc/hash/hash.h
+@@ -24,5 +24,2 @@
+ 
+-#ifdef _WIN32
+-#define inline __inline // compatible with MS VS 6.0
+-#endif
+ ////////////////////////////////////////////////////////////////////////
+--- a/src/misc/util/abc_global.h
++++ b/src/misc/util/abc_global.h
+@@ -33,3 +33,2 @@
+ #ifndef __MINGW32__
+-#define inline __inline // compatible with MS VS 6.0
+ #pragma warning(disable : 4152) // warning C4152: nonstandard extension, function/data pointer conversion in expression
+--- a/src/sat/bsat/satStore.h
++++ b/src/sat/bsat/satStore.h
+@@ -43,5 +43,2 @@
+ 
+-#ifdef _WIN32
+-#define inline __inline // compatible with MS VS 6.0
+-#endif
+ 
+--- a/src/sat/proof/pr.h
++++ b/src/sat/proof/pr.h
+@@ -24,5 +24,2 @@
+ 
+-#ifdef _WIN32
+-#define inline __inline // compatible with MS VS 6.0
+-#endif
+ 
