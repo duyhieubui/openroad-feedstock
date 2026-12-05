@@ -10,6 +10,33 @@
    WORKING_DIRECTORY ${STA_HOME}
    DEPENDS ${STA_TCL_FILES} etc/TclEncode.tcl
    )
+--- a/app/StaMain.cc
++++ b/app/StaMain.cc
+@@ -26,7 +26,8 @@
+ 
+ #include <tcl.h>
+ #include <cstdlib>
+-#include <sys/stat.h>
++#include <filesystem>
++#include <system_error>
+ 
+ #include "Machine.hh"
+ #include "StringUtil.hh"
+@@ -148,12 +149,11 @@
+   return unencoded;
+ }
+ 
+-// Hack until c++17 filesystem is better supported.
+ bool
+ is_regular_file(const char *filename)
+ {
+-  struct stat sb;
+-  return stat(filename, &sb) == 0 && S_ISREG(sb.st_mode);
++  std::error_code error;
++  return std::filesystem::is_regular_file(filename, error);
+ }
+ 
+ } // namespace
 --- a/include/sta/Machine.hh
 +++ b/include/sta/Machine.hh
 @@ -26,10 +26,10 @@
