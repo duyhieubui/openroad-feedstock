@@ -11,6 +11,35 @@
  #include <cstring>
  #include <ctime>
  #include <filesystem>
+@@ -190,5 +186,5 @@ void Restructure::runABC()
+   // abc optimization
+   std::vector<Mode> modes;
+-  std::vector<pid_t> child_proc;
++  std::vector<int> abc_status;
+ 
+   if (is_area_mode_) {
+@@ -200,5 +196,5 @@ void Restructure::runABC()
+   }
+ 
+-  child_proc.resize(modes.size(), 0);
++  abc_status.resize(modes.size(), 0);
+ 
+   std::string best_blif;
+@@ -235,5 +231,5 @@ void Restructure::runABC()
+       const std::string command = "source " + abc_script_file;
+-      child_proc[curr_mode_idx]
++      abc_status[curr_mode_idx]
+           = Cmd_CommandExecute(abc_frame, command.c_str());
+-      if (child_proc[curr_mode_idx]) {
++      if (abc_status[curr_mode_idx]) {
+         logger_->error(RMP, 6, "Error executing ABC command {}.", command);
+@@ -249,5 +245,5 @@ void Restructure::runABC()
+   for (int curr_mode_idx = 0; curr_mode_idx < modes.size(); curr_mode_idx++) {
+     // Skip failed ABC runs
+-    if (child_proc[curr_mode_idx] != 0) {
++    if (abc_status[curr_mode_idx] != 0) {
+       continue;
+     }
 --- a/src/rcx/src/extmain_v2.cpp
 +++ b/src/rcx/src/extmain_v2.cpp
 @@ -1,9 +1,6 @@
