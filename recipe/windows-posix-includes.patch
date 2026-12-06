@@ -74,6 +74,34 @@
  
      if (n < 0) {
        fprintf(stdout, "\t\t\t\tPeak Memory: %s    %6d MBytes\n", msg, peak_rss);
+--- a/src/odb/src/swig/common/swig_common.cpp
++++ b/src/odb/src/swig/common/swig_common.cpp
+@@ -4,11 +4,10 @@
+ #include "swig_common.h"
+ 
+-#include <libgen.h>
+-
+ #include <array>
+ #include <cerrno>
+ #include <cstdio>
+ #include <cstring>
++#include <filesystem>
+ #include <fstream>
+ #include <ios>
+ #include <string>
+@@ -28,9 +27,9 @@ odb::dbLib* read_lef(odb::dbDatabase* db, const char* path)
+ {
+   utl::Logger logger(nullptr);
+   odb::lefin lefParser(db, &logger, false);
+-  const char* libname = basename(const_cast<char*>(path));
++  const auto libname = std::filesystem::path(path).filename().string();
+   if (!db->getTech()) {
+-    return lefParser.createTechAndLib(libname, libname, path);
++    return lefParser.createTechAndLib(libname.c_str(), libname.c_str(), path);
+   }
+-  return lefParser.createLib(db->getTech(), libname, path);
++  return lefParser.createLib(db->getTech(), libname.c_str(), path);
+ }
 --- a/src/utl/src/mem_stats.cpp
 +++ b/src/utl/src/mem_stats.cpp
 @@ -9,8 +9,8 @@
