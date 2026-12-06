@@ -21,6 +21,21 @@
 +
  if (ZLIB_LIBRARIES)
    target_link_libraries(OpenSTA ${ZLIB_LIBRARIES})
+@@ -539,7 +543,13 @@
+ endif()
+ 
+ # common to gcc/clang
+-set(CXX_FLAGS -Wall -Wextra -pedantic -Wcast-qual -Wredundant-decls
++set(CXX_FLAGS -Wextra -Wcast-qual -Wredundant-decls
+   -Wformat-security -Werror=misleading-indentation)
++# Keep clang-cl at the normal Windows warning level rather than /Wall.
++if(CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
++  list(PREPEND CXX_FLAGS /W3)
++else()
++  list(PREPEND CXX_FLAGS -Wall -pedantic)
++endif()
+ 
+ if(ENABLE_TSAN)
 --- a/app/StaMain.cc
 +++ b/app/StaMain.cc
 @@ -26,7 +26,8 @@

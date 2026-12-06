@@ -9,6 +9,46 @@
  option(BUILD_PYTHON "Build the Python3 interface" ON)
  
  option(ALLOW_WARNINGS "Flag to allow compilation with compiler warnings: on by default" ON)
+@@ -163,16 +163,26 @@
+ endif()
+ 
++# clang-cl treats -Wall as /Wall (every diagnostic), not GNU-style -Wall.
++# Use the same normal warning level as ABC's Windows project files.
++if(CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
++  set(OPENROAD_WARNING_LEVEL /W3)
++  set(OPENROAD_PLATFORM_FLAGS /clang:-ffp-contract=off)
++else()
++  set(OPENROAD_WARNING_LEVEL -Wall)
++  set(OPENROAD_CLANG_PEDANTIC -pedantic)
++  set(OPENROAD_PLATFORM_FLAGS -Wp,-D_GLIBCXX_ASSERTIONS -ffp-contract=off)
++endif()
++
+ add_compile_options(
+-  -Wall
++  ${OPENROAD_WARNING_LEVEL}
+   -Wmissing-field-initializers
+   -Wredundant-decls
+   -Wformat-security
+   -Wno-sign-compare
+-  -Wp,-D_GLIBCXX_ASSERTIONS
+   $<$<CXX_COMPILER_ID:Clang>:-Wno-gnu-zero-variadic-macro-arguments>
+   # Needed for floating point stability in FFT (fft_test will check this).
+   # See also https://kristerw.github.io/2021/11/09/fp-contract/
+-  -ffp-contract=off
++  ${OPENROAD_PLATFORM_FLAGS}
+   # Apple clang 14.0.0 deprecates sprintf, which generates 900 warnings.
+   $<$<CXX_COMPILER_ID:AppleClang>:-Wno-deprecated-declarations>
+   $<$<CXX_COMPILER_ID:AppleClang>:-Wmismatched-tags>
+--- a/src/drt/CMakeLists.txt
++++ b/src/drt/CMakeLists.txt
+@@ -154,6 +154,6 @@ target_compile_options(drt
+   PRIVATE
+     $<$<CXX_COMPILER_ID:GNU>:-Wall -pedantic -Wcast-qual -Wredundant-decls -Wformat-security>
+     $<$<CXX_COMPILER_ID:AppleClang>:-Wall -pedantic -Wcast-qual -Wredundant-decls -Wformat-security -Wno-gnu-zero-variadic-macro-arguments>
+-    $<$<CXX_COMPILER_ID:Clang>:-Wall -pedantic -Wcast-qual -Wredundant-decls -Wformat-security -Wno-gnu-zero-variadic-macro-arguments>
++    $<$<CXX_COMPILER_ID:Clang>:${OPENROAD_WARNING_LEVEL} ${OPENROAD_CLANG_PEDANTIC} -Wcast-qual -Wredundant-decls -Wformat-security -Wno-gnu-zero-variadic-macro-arguments>
+   )
+ 
 --- a/src/cmake/messages.cmake
 +++ b/src/cmake/messages.cmake
 @@ -13,6 +13,11 @@
