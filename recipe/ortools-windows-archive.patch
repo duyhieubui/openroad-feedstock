@@ -1,0 +1,17 @@
+Use the installed OR-Tools archive path for Windows consumers.
+
+--- a/cmake/cpp.cmake
++++ b/cmake/cpp.cmake
+@@ -135,10 +135,10 @@
+ endif()
+ 
+ # Link option
+-if(MSVC)
++if(MSVC AND NOT BUILD_SHARED_LIBS)
+   list(APPEND OR_TOOLS_LINK_OPTIONS
+-   "/WHOLEARCHIVE:${PROJECT_NAME}"
++    "/WHOLEARCHIVE:$<TARGET_FILE:${PROJECT_NAMESPACE}::${PROJECT_NAME}>"
+   )
+ endif()
+ 
+ ##################

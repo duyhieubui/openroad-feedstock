@@ -49,6 +49,28 @@
 +    $<$<CXX_COMPILER_ID:Clang>:${OPENROAD_WARNING_LEVEL} ${OPENROAD_CLANG_PEDANTIC} -Wcast-qual -Wredundant-decls -Wformat-security -Wno-gnu-zero-variadic-macro-arguments>
    )
  
+--- a/src/mpl/CMakeLists.txt
++++ b/src/mpl/CMakeLists.txt
+@@ -29,7 +29,7 @@ target_link_libraries(mpl_lib
+     OpenSTA
+     odb
+     ortools::ortools
+-    dl
++    ${CMAKE_DL_LIBS}
+     par_lib
+ )
+ 
+--- a/src/odb/src/swig/tcl/CMakeLists.txt
++++ b/src/odb/src/swig/tcl/CMakeLists.txt
+@@ -47,7 +47,7 @@
+ target_link_libraries(odbtcl-bin
+     PUBLIC
+         odbtcl
+-        dl
++        ${CMAKE_DL_LIBS}
+ )
+ 
+ set_target_properties(odbtcl-bin
 --- a/src/cmake/messages.cmake
 +++ b/src/cmake/messages.cmake
 @@ -13,6 +13,11 @@
