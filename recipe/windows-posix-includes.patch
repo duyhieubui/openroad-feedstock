@@ -122,6 +122,20 @@
        painter.setPen(color, true);
        painter.drawCircle(circle_x, circle_y, circle_radius);
      }
+--- a/src/OpenRoad.cc
++++ b/src/OpenRoad.cc
+@@ -714,9 +714,9 @@ std::string OpenRoad::getDocsPath() const
+ 
+   if (path.stem() == "src") {
+     // remove build
+-    return path.parent_path().parent_path() / "docs";
++    return (path.parent_path().parent_path() / "docs").generic_string();
+   }
+ 
+   // remove bin
+-  return path.parent_path() / "share" / "openroad" / "man";
++  return (path.parent_path() / "share" / "openroad" / "man").generic_string();
+ }
 --- a/src/utl/src/mem_stats.cpp
 +++ b/src/utl/src/mem_stats.cpp
 @@ -9,8 +9,8 @@
