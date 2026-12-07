@@ -136,9 +136,13 @@ tests:
       - openroad -version
       - sta -version
       - python check_openroad.py
+      - openroad -no_splash -exit check_pin_def.tcl
     files:
       recipe:
         - check_openroad.py
+        - check_pin_def.tcl
+        - pin_fixture.def
+        - pin_fixture.lef
 
 about:
   homepage: https://theopenroadproject.org/
