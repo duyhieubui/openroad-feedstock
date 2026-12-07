@@ -1,0 +1,77 @@
+--- a/src/utl/include/utl/Progress.h
++++ b/src/utl/include/utl/Progress.h
+@@ -3,7 +3,9 @@
+ 
+ #pragma once
+ 
++#ifndef _WIN32
+ #include <signal.h>  // NOLINT(modernize-deprecated-headers): for sigaction
++#endif
+ 
+ #include <atomic>
+ #include <csignal>
+@@ -28,7 +30,9 @@
+     Progress* progress = nullptr;
+     Logger* logger = nullptr;
+ 
++#ifndef _WIN32
+     struct sigaction orig_sigaction;
++#endif
+ 
+     std::queue<std::time_t> interrupts;
+     constexpr static int max_idle_interrupts = 2;
+--- a/src/utl/src/Progress.cpp
++++ b/src/utl/src/Progress.cpp
+@@ -3,7 +3,9 @@
+ 
+ #include "utl/Progress.h"
+ 
++#ifndef _WIN32
+ #include <signal.h>  // NOLINT(modernize-deprecated-headers): for sigaction
++#endif
+ 
+ #include <algorithm>
+ #include <csignal>
+@@ -21,6 +23,7 @@
+ 
+ static Progress::ProgressHalt* signal_halt = nullptr;
+ 
++#ifndef _WIN32
+ static void controlC_handler(int sig)
+ {
+   if (signal_halt == nullptr) {
+@@ -58,6 +61,7 @@
+   // request interrupt
+   signal_halt->progress->interrupt();
+ }
++#endif
+ 
+ Progress::Progress(Logger* logger) : logger_(logger)
+ {
+@@ -67,6 +71,9 @@
+   prev_signal_halt_ = signal_halt;
+   signal_halt = &signal_halt_;
+ 
++  // Keep the default Windows console behavior: console events are delivered
++  // on a separate thread and cannot safely use this POSIX progress handler.
++#ifndef _WIN32
+   if (!batch_mode_) {
+     struct sigaction act;
+     act.sa_handler = controlC_handler;
+@@ -74,13 +81,16 @@
+     act.sa_flags = 0;
+     sigaction(SIGINT, &act, &signal_halt_.orig_sigaction);
+   }
++#endif
+ }
+ 
+ Progress::~Progress()
+ {
++#ifndef _WIN32
+   if (!batch_mode_) {
+     sigaction(SIGINT, &signal_halt_.orig_sigaction, nullptr);
+   }
++#endif
+   signal_halt = prev_signal_halt_;
+ }
+ 

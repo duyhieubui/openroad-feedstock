@@ -1,0 +1,61 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -61,24 +61,35 @@
+ if( APPLE )
+     set(make_env ${CMAKE_COMMAND} -E env SDKROOT=${CMAKE_OSX_SYSROOT})
+ endif()
+ 
++set(ABC_MAKE_EXECUTABLE make CACHE FILEPATH "GNU Make for ABC's source list")
++if(WIN32)
++    set(ABC_PLATFORM_FLAGS ABC_USE_NO_READLINE=1 ABC_USE_NO_PTHREADS=1
++        "ARCHFLAGS=-DABC_USE_STDINT_H=1 -DWIN32 -DWIN32_NO_DLL")
++endif()
++
+ # run make to extract compiler options, linker options and list of source files
+ execute_process(
+   COMMAND
+     ${make_env}
+-    make
++    ${ABC_MAKE_EXECUTABLE}
+         ${ABC_READLINE_FLAGS}
+         ${ABC_USE_NAMESPACE_FLAGS}
+         ${ABC_USE_STDINT_H_FLAGS}
++        ${ABC_PLATFORM_FLAGS}
+         ARCHFLAGS_EXE=${CMAKE_CURRENT_BINARY_DIR}/abc_arch_flags_program.exe
+         ABC_MAKE_NO_DEPS=1
+         CC=${CMAKE_C_COMPILER}
+         CXX=${CMAKE_CXX_COMPILER}
+         LD=${CMAKE_CXX_COMPILER}
+         cmake_info
+   WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+   OUTPUT_VARIABLE MAKE_OUTPUT
++  RESULT_VARIABLE MAKE_RESULT
+ )
++if(NOT MAKE_RESULT STREQUAL "0" OR NOT MAKE_OUTPUT MATCHES "SEPARATOR_SRC")
++    message(FATAL_ERROR "GNU Make failed to list ABC's sources: ${MAKE_RESULT}\n${MAKE_OUTPUT}")
++endif()
+ 
+ # extract options from make output
+ function(extract_var SEPARATOR DEST_VARIABLE MAKE_OUTPUT)
+@@ -94,6 +105,10 @@
+ extract_var(SEPARATOR_SRC ABC_SRC ${MAKE_OUTPUT})
+ extract_var(SEPARATOR_LIBS ABC_LIBS ${MAKE_OUTPUT})
+ extract_var(SEPARATOR_CFLAGS ABC_CFLAGS ${MAKE_OUTPUT})
+ extract_var(SEPARATOR_CXXFLAGS ABC_CXXFLAGS ${MAKE_OUTPUT})
++if(MSVC)
++    # The compiler driver already links the CRT; ABC's Makefile emits POSIX libs.
++    set(ABC_LIBS)
++endif()
+ 
+ if(ABC_USE_NAMESPACE)
+@@ -103,6 +118,10 @@ function(abc_properties target visibility)
+ function(abc_properties target visibility)
+     target_include_directories(${target} ${visibility} ${CMAKE_CURRENT_SOURCE_DIR}/src )
+     target_compile_options_filtered(${target} ${visibility} ${ABC_CFLAGS} ${ABC_CXXFLAGS} -Wno-unused-but-set-variable )
++    if(MSVC)
++        # Match the warning level in abclib.dsp and abcexe.dsp.
++        target_compile_options(${target} PRIVATE /W3)
++    endif()
+     target_link_libraries(${target} ${visibility} ${ABC_LIBS})
+ endfunction()
+ 

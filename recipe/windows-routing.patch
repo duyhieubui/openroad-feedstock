@@ -1,0 +1,77 @@
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -147,6 +147,18 @@
+ find_package(Boost CONFIG REQUIRED)
+ message(STATUS "boost: ${Boost_VERSION}")
+ 
++if(WIN32)
++  # TritonRoute explicitly instantiates custom archive types. A shared Boost
++  # Serialization marks their template methods dllimport, preventing this.
++  file(GLOB _serialization_sources
++    "${CMAKE_SOURCE_DIR}/third_party/boost-serialization/src/*.cpp")
++  add_library(openroad_boost_serialization STATIC ${_serialization_sources})
++  target_link_libraries(openroad_boost_serialization PUBLIC Boost::headers)
++  target_compile_definitions(openroad_boost_serialization PUBLIC
++    BOOST_SERIALIZATION_NO_LIB BOOST_SERIALIZATION_STATIC_LINK)
++  add_library(Boost::serialization ALIAS openroad_boost_serialization)
++endif()
++
+ if (ENABLE_TESTS)
+   find_package(GTest REQUIRED)
+   message(STATUS "GTest: ${GTest_VERSION}")
+--- a/src/drt/CMakeLists.txt
++++ b/src/drt/CMakeLists.txt
+@@ -14,7 +14,9 @@
+ include(CheckIPOSupported)
+ check_ipo_supported(RESULT ipo_supported OUTPUT error)
+ 
+-find_package(Boost CONFIG REQUIRED COMPONENTS serialization)
++if(NOT WIN32)
++  find_package(Boost CONFIG REQUIRED COMPONENTS serialization)
++endif()
+ find_package(OpenMP REQUIRED)
+ find_package(VTune)
+ 
+@@ -115,7 +117,7 @@
+     dst_lib
+     Threads::Threads
+     OpenMP::OpenMP_CXX
+-    ${Boost_LIBRARIES}
++    Boost::serialization
+     ZLIB::ZLIB
+ )
+ 
+--- a/src/dst/CMakeLists.txt
++++ b/src/dst/CMakeLists.txt
+@@ -9,7 +9,11 @@
+   LANGUAGES CXX
+ )
+ 
+-find_package(Boost CONFIG REQUIRED COMPONENTS serialization thread)
++if(WIN32)
++  find_package(Boost CONFIG REQUIRED COMPONENTS thread)
++else()
++  find_package(Boost CONFIG REQUIRED COMPONENTS serialization thread)
++endif()
+ swig_lib(NAME      dst
+          NAMESPACE dst
+          I_FILE    src/Distributed.i
+--- a/src/drt/src/dr/FlexDR.h
++++ b/src/drt/src/dr/FlexDR.h
+@@ -45,7 +45,6 @@
+ #include "odb/dbTransform.h"
+ #include "odb/geom.h"
+ 
+-using Rectangle = boost::polygon::rectangle_data<int>;
+ namespace dst {
+ class Distributed;
+ }
+@@ -58,6 +57,8 @@
+ 
+ namespace drt {
+ 
++using Rectangle = boost::polygon::rectangle_data<int>;
++
+ class frConstraint;
+ struct SearchRepairArgs;
+ 

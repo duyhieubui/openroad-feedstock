@@ -1,0 +1,102 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -326,8 +326,8 @@
+ # TCL files included as part of the executable are shoved into StaTclInitVar.cc.
+ # These files are encoded and shipped as part of the executable 
+ # so that they do not have to be installed on the client host.
+ add_custom_command(OUTPUT ${STA_TCL_INIT}
+-  COMMAND etc/TclEncode.tcl ${STA_TCL_INIT} tcl_inits ${STA_TCL_FILES}
++  COMMAND ${TCL_TCLSH} etc/TclEncode.tcl ${STA_TCL_INIT} tcl_inits ${STA_TCL_FILES}
+   WORKING_DIRECTORY ${STA_HOME}
+   DEPENDS ${STA_TCL_FILES} etc/TclEncode.tcl
+   )
+@@ -511,6 +511,10 @@
+   ${CMAKE_THREAD_LIBS_INIT}
+   ${CUDD_LIB}
+   )
+ 
++if(WIN32)
++  target_link_libraries(OpenSTA ws2_32 psapi)
++endif()
++
+ if (ZLIB_LIBRARIES)
+   target_link_libraries(OpenSTA ${ZLIB_LIBRARIES})
+@@ -539,7 +543,13 @@
+ endif()
+ 
+ # common to gcc/clang
+-set(CXX_FLAGS -Wall -Wextra -pedantic -Wcast-qual -Wredundant-decls
++set(CXX_FLAGS -Wextra -Wcast-qual -Wredundant-decls
+   -Wformat-security -Werror=misleading-indentation)
++# Keep clang-cl at the normal Windows warning level rather than /Wall.
++if(CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
++  list(PREPEND CXX_FLAGS /W3)
++else()
++  list(PREPEND CXX_FLAGS -Wall -pedantic)
++endif()
+ 
+ if(ENABLE_TSAN)
+--- a/app/StaMain.cc
++++ b/app/StaMain.cc
+@@ -26,7 +26,8 @@
+ 
+ #include <tcl.h>
+ #include <cstdlib>
+-#include <sys/stat.h>
++#include <filesystem>
++#include <system_error>
+ 
+ #include "Machine.hh"
+ #include "StringUtil.hh"
+@@ -148,12 +149,11 @@
+   return unencoded;
+ }
+ 
+-// Hack until c++17 filesystem is better supported.
+ bool
+ is_regular_file(const char *filename)
+ {
+-  struct stat sb;
+-  return stat(filename, &sb) == 0 && S_ISREG(sb.st_mode);
++  std::error_code error;
++  return std::filesystem::is_regular_file(filename, error);
+ }
+ 
+ } // namespace
+--- a/include/sta/Machine.hh
++++ b/include/sta/Machine.hh
+@@ -26,10 +26,10 @@
+ 
+ // This header contains global os/port specific definitions.
+ 
+-// Pragma placeholder for non-gcc compilers.
+-#ifndef __GNUC__
++// clang-cl supports GNU attributes and needs them in its intrinsic headers.
++#if !defined(__GNUC__) && !defined(__clang__)
+   #define __attribute__(x)
+-#endif // __GNUC__
++#endif
+ 
+ #ifdef _MSC_VER
+   // Microcruft Visual C++
+@@ -56,11 +56,16 @@
+ #if defined(_WINDOWS) || defined(_WIN32)
+   #include <stdarg.h>
+   #include <inttypes.h>
+-  #define va_copy(d,s) ((d)=(s))
++  #ifndef va_copy
++    #define va_copy(d,s) ((d)=(s))
++  #endif
+   #ifndef __GNUC__
+-    #define strcasecmp _stricmp
+-    #define strncasecmp strncmp
+-    #define strtoull _strtoui64
++    #ifndef strcasecmp
++      #define strcasecmp _stricmp
++    #endif
++    #ifndef strncasecmp
++      #define strncasecmp _strnicmp
++    #endif
+   #endif
+   // Flex doesn't check for unistd.h.
+   #define YY_NO_UNISTD_H

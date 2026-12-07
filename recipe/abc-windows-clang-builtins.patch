@@ -1,0 +1,25 @@
+Use Clang's native leading-zero builtins when building with clang-cl.
+The MSVC fallbacks are only needed by compilers that lack those builtins.
+
+--- a/src/sat/kissat/utilities.h
++++ b/src/sat/kissat/utilities.h
+@@ -6,7 +6,7 @@
+ #include <stdint.h>
+ #include <stdlib.h>
+ 
+-#ifdef _MSC_VER
++#if defined(_MSC_VER) && !defined(__clang__)
+ #include <intrin.h>
+ static inline int __builtin_clz(unsigned x) {
+   unsigned long r;
+--- a/src/sat/cadical/cadical_reap.cpp
++++ b/src/sat/cadical/cadical_reap.cpp
+@@ -5,7 +5,7 @@
+ #include <climits>
+ #include <cstring>
+ 
+-#ifdef _MSC_VER
++#if defined(_MSC_VER) && !defined(__clang__)
+ #include <intrin.h>
+ static inline int __builtin_clz(unsigned x) {
+   unsigned long r;
