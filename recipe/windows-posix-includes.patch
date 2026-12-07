@@ -102,6 +102,26 @@
 -  return lefParser.createLib(db->getTech(), libname, path);
 +  return lefParser.createLib(db->getTech(), libname.c_str(), path);
  }
+--- a/src/gpl/src/graphicsImpl.cpp
++++ b/src/gpl/src/graphicsImpl.cpp
+@@ -10,6 +10,7 @@
+ #include <cstdio>
+ #include <limits>
+ #include <memory>
++#include <numbers>
+ #include <optional>
+ #include <string>
+ #include <string_view>
+@@ -238,7 +239,8 @@
+       int circle_x = static_cast<int>(cx + dx);
+       int circle_y = static_cast<int>(cy + dy);
+       float bin_area = bin.dx() * bin.dy();
+-      int circle_radius = static_cast<int>(0.05 * std::sqrt(bin_area / M_PI));
++      int circle_radius
++          = static_cast<int>(0.05 * std::sqrt(bin_area / std::numbers::pi));
+       painter.setPen(color, true);
+       painter.drawCircle(circle_x, circle_y, circle_radius);
+     }
 --- a/src/utl/src/mem_stats.cpp
 +++ b/src/utl/src/mem_stats.cpp
 @@ -9,8 +9,8 @@
