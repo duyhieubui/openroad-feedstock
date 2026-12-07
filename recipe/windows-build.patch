@@ -39,6 +39,20 @@
    # Apple clang 14.0.0 deprecates sprintf, which generates 900 warnings.
    $<$<CXX_COMPILER_ID:AppleClang>:-Wno-deprecated-declarations>
    $<$<CXX_COMPILER_ID:AppleClang>:-Wmismatched-tags>
+@@ -242,7 +252,13 @@
+ find_package(Threads REQUIRED)
+ set(THREADS_PREFER_PTHREAD_FLAG ON)
+ 
++if(WIN32)
++  # The static OR-Tools link option references its imported target by name.
++  # Find it here so that target is visible when linking openroad itself.
++  find_package(ortools CONFIG REQUIRED)
++endif()
++
+ ################################################################
+ 
+ # Build flow tools
+ add_subdirectory(ifp)
 --- a/src/drt/CMakeLists.txt
 +++ b/src/drt/CMakeLists.txt
 @@ -154,6 +154,6 @@ target_compile_options(drt
