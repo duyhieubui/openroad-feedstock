@@ -63,6 +63,28 @@
 +    $<$<CXX_COMPILER_ID:Clang>:${OPENROAD_WARNING_LEVEL} ${OPENROAD_CLANG_PEDANTIC} -Wcast-qual -Wredundant-decls -Wformat-security -Wno-gnu-zero-variadic-macro-arguments>
    )
  
+--- a/src/cts/src/CMakeLists.txt
++++ b/src/cts/src/CMakeLists.txt
+@@ -53,7 +53,8 @@ target_link_libraries(cts_lib
+   PRIVATE
+     odb
+     dbSta_lib
+     OpenSTA
+     stt_lib
+     utl_lib
++    ${LEMON_LIBRARIES}
+ )
+--- a/src/gpl/CMakeLists.txt
++++ b/src/gpl/CMakeLists.txt
+@@ -68,7 +68,8 @@ target_link_libraries(gpl_lib
+     OpenSTA
+     rsz_lib
+     grt_lib
+     ortools::ortools
++    ${LEMON_LIBRARIES}
+     Threads::Threads
+     OpenMP::OpenMP_CXX
+ )
 --- a/src/mpl/CMakeLists.txt
 +++ b/src/mpl/CMakeLists.txt
 @@ -29,7 +29,7 @@ target_link_libraries(mpl_lib
@@ -128,6 +150,15 @@
 -  COMMAND ${PROJECT_SOURCE_DIR}/etc/file_to_string.py 
 +  COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/etc/file_to_string.py
    --inputs ${POST9_DAT} 
+@@ -68,7 +68,8 @@
+ target_link_libraries(stt_lib
+     utl_lib
+     odb
++    ${LEMON_LIBRARIES}
+ )
+ 
+ target_link_libraries(stt
+     stt_lib
 --- a/src/drt/src/dr/FlexDR.cpp
 +++ b/src/drt/src/dr/FlexDR.cpp
 @@ -9,6 +9,7 @@
