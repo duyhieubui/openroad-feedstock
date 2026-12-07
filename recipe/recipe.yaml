@@ -21,6 +21,7 @@ source:
           - windows-main.patch
           - windows-routing.patch
           - windows-odb-flags.patch
+          - windows-odb-box-owner.patch
   # These two revisions are the submodule gitlinks in the OpenROAD snapshot.
   - url: https://codeload.github.com/The-OpenROAD-Project/OpenSTA/tar.gz/857316ff001b2a8dbbdc5996944d08a6d38c87ab
     sha256: 84f7a5bd245449fad41d7db88c9f84bee6a6b16dfc783649b084b12c4803dac5
@@ -75,7 +76,7 @@ source:
 
 build:
   # Supersede existing timestamp-numbered builds of this snapshot on duyhieu.
-  number: ${{ 202611280029 if win else 202611280002 }}
+  number: ${{ 202611280030 if win else 202611280002 }}
   skip: not (x86_64 and (linux or win))
 
 requirements:
