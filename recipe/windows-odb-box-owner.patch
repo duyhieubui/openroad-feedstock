@@ -1,0 +1,16 @@
+Use an unsigned 32-bit enum for the four-bit OpenDB box owner field.
+Under the MSVC ABI a signed four-bit field reads BPIN (12) as -4,
+causing getTechLayer() to reject valid pin boxes during DEF export.
+The width and serialized layout of the field are unchanged.
+
+--- a/src/odb/include/odb/dbTypes.h
++++ b/src/odb/include/odb/dbTypes.h
+@@ -788,7 +788,7 @@
+ class dbBoxOwner
+ {
+  public:
+-  enum Value
++  enum Value : uint32_t
+   {
+     UNKNOWN,
+     BLOCK,

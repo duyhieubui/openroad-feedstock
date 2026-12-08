@@ -13,6 +13,7 @@ if "OPENROAD_TEST_PYTHON" in os.environ:
 else:
     env = dict(os.environ, OPENROAD_TEST_PYTHON=f"{sys.version_info.major}.{sys.version_info.minor}")
     result = subprocess.run(["openroad", "-python", "-exit", str(Path(__file__).resolve())],
-                            env=env, check=True, stdout=subprocess.PIPE, text=True)
+                            env=env, stdout=subprocess.PIPE, text=True)
     print(result.stdout)
+    result.check_returncode()
     assert "OpenROAD Python bindings OK" in result.stdout
